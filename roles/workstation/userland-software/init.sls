@@ -9,6 +9,7 @@
 include:
   - .repo
   - .base
+  - .node
   - .dev
   - .hardware
   - .ops

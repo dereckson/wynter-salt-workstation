@@ -59,14 +59,19 @@ devserver_software_dev_python:
 
 #   -------------------------------------------------------------
 #   Node
+#
+#   On Fedora, Node.js 26 comes from node.sls. Fedora's nodejs-npm
+#   package pins the distro Node.js and would replace that build.
 #   -------------------------------------------------------------
 
+{% if grains['os'] != 'Fedora' %}
 devserver_software_dev_node:
   pkg:
     - installed
     - pkgs:
       - {{ packages.node }}
       - {{ packages.npm }}
+{% endif %}
 
 devserver_node_packages:
   npm.installed:
@@ -78,7 +83,11 @@ devserver_node_packages:
       - jsonlint
       - react-tools
     - require:
+      {% if grains['os'] == 'Fedora' %}
+      - pkg: nodejs26
+      {% else %}
       - pkg: devserver_software_dev_node
+      {% endif %}
 
 #   -------------------------------------------------------------
 #   PHP
