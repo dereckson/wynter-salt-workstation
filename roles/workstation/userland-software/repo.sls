@@ -16,7 +16,6 @@ epel-release:
   pkg.installed
 {% endif %}
 
-
 #   -------------------------------------------------------------
 #   Repositories for Fedora
 #
