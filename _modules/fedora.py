@@ -27,6 +27,14 @@ def is_rawhide():
     return __salt__["node.get"]("rollingRelease")
 
 
+def get_repos_dir():
+    """Return the directory for repository definitions shipped by RPM Fusion."""
+    if int(__grains__["osrelease"]) >= 45:
+        return "/usr/share/dnf5/repos.d"
+
+    return "/etc/yum.repos.d"
+
+
 #   -------------------------------------------------------------
 #   eID
 #   - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

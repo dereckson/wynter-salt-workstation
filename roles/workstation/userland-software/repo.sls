@@ -33,11 +33,12 @@ enable_copr_{{ repository }}:
     - creates: /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:{{ repository | replace("/", ":") }}.repo
 {% endfor %}
 
+{% set repos_dir = salt['fedora.get_repos_dir']() %}
 {% for flavour in pillar['repositories']['rpmfusion'] %}
 enable_rpmfusion_{{ flavour }}:
   cmd.run:
     - name: dnf install -y https://mirrors.rpmfusion.org/{{ flavour }}/fedora/rpmfusion-{{ flavour }}-release-$(rpm -E %fedora).noarch.rpm
-    - creates: /etc/yum.repos.d/rpmfusion-{{ flavour }}.repo
+    - creates: {{ repos_dir }}/rpmfusion-{{ flavour }}.repo
 {% endfor %}
 
 {% if grains['osrelease'] | int >= 41 %}
@@ -51,7 +52,7 @@ enable_fedora_cisco_openh264:
 enable_rpmfusion_{{ flavour }}:
   cmd.run:
     - name: dnf install -y rpmfusion-{{ flavour }}
-    - creates: /etc/yum.repos.d/rpmfusion-{{ flavour | replace("-release", "") }}.repo
+    - creates: {{ repos_dir }}/rpmfusion-{{ flavour | replace("-release", "") }}.repo
 {% endfor %}
 
 {% if salt['node.has']('rollingRelease') %}
@@ -59,7 +60,7 @@ enable_rpmfusion_{{ flavour }}:
 enable_rpmfusion_{{ flavour }}:
   cmd.run:
     - name: dnf install -y rpmfusion-{{ flavour }}
-    - creates: /etc/yum.repos.d/rpmfusion-{{ flavour | replace("-release", "") }}.repo
+    - creates: {{ repos_dir }}/rpmfusion-{{ flavour | replace("-release", "") }}.repo
 {% endfor %}
 {% endif %}
 
