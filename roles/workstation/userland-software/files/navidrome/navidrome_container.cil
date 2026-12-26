@@ -1,0 +1,8 @@
+(block navidrome
+    (blockinherit container)
+    (typeattributeset container_net_domain (process))
+
+    (allow process unlabeled_t (dir (getattr open read search watch)))
+    (allow process unlabeled_t (file (getattr open read map)))
+    (allow process unlabeled_t (lnk_file (getattr read)))
+)

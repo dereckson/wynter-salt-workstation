@@ -20,6 +20,7 @@ nodes:
     i226: True
     rollingRelease: False
     is_synergy_server: True
+    is_multimedia_server: True
     amd_gpu: True
 
     desktop:
@@ -27,6 +28,9 @@ nodes:
 
     network:
       main_interface: eno1
+
+    mediatheque:
+      music: /datacube/mediatheque/music
 
   draugh:
     bluetooth: True

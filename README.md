@@ -36,6 +36,9 @@ For a primary server or self-contained installation:
 3. Run `salt-call --local saltutil.sync_all` to sync the custom execution
    modules (`_modules/`) and states (`_states/`).
 
+For Docker units such as Ollama and Navidrome, install the Docker bindings
+and states on Salt 3008 and later with `salt-pip install docker saltext-dockermod`.
+
 Servers
 =======
 

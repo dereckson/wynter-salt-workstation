@@ -70,3 +70,68 @@ g560_led_running:
 {% endif %}
 
 {% endif %}
+
+#   -------------------------------------------------------------
+#   Streaming media
+#   - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+{% if salt["node.get"]("is_multimedia_server") %}
+{% set navidrome_uid = 9004 %}
+{% set selinux = grains.get("selinux", {}).get("enabled") %}
+
+navidrome:
+  group.present:
+    - gid: {{ navidrome_uid }}
+  user.present:
+    - uid: {{ navidrome_uid }}
+    - gid: {{ navidrome_uid }}
+    - createhome: False
+    - shell: /usr/bin/nologin
+    - require:
+      - group: navidrome
+
+/srv/docker/navidrome/data:
+  file.directory:
+    - makedirs: True
+    - user: navidrome
+    - group: navidrome
+    - mode: 750
+    - require:
+      - user: navidrome
+
+{% if selinux %}
+# Let Navidrome read unlabeled ZFS files without relabeling the library.
+/etc/selinux/navidrome_container.cil:
+  file.managed:
+    - source: salt://roles/workstation/userland-software/files/navidrome/navidrome_container.cil
+  cmd.run:
+    - name: semodule -i /usr/share/udica/templates/base_container.cil /etc/selinux/navidrome_container.cil
+    - unless: |
+        hash=$(sha256sum /etc/selinux/navidrome_container.cil | cut -d' ' -f1)
+        semodule -l -m | grep -Fx "navidrome_container sha256:$hash"
+{% endif %}
+
+navidrome_docker_image:
+  docker_image.present:
+    - name: navidrome/navidrome:latest
+
+navidrome_docker_container:
+  docker_container.running:
+    - name: navidrome
+    - image: navidrome/navidrome:latest
+    - user: "{{ navidrome_uid }}:{{ navidrome_uid }}"
+    - detach: True
+    - restart_policy: unless-stopped
+    - environment:
+        ND_ENABLEINSIGHTSCOLLECTOR: "false"
+    {% if selinux %}
+    - security_opt:
+      - label=type:navidrome.process
+    {% endif %}
+    - binds:
+      - /srv/docker/navidrome/data:/data:Z
+      - "{{ salt["node.get"]("mediatheque:music") }}:/music:ro"
+    - port_bindings:
+      - 4533:4533
+
+{% endif %}
