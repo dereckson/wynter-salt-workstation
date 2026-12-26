@@ -33,8 +33,8 @@ For a primary server or self-contained installation:
 
 1. Include it in the pillar data if needed (e.g., declare a laptop)
 2. Symlink your local copy of this repository to /srv/salt
-3. Sync the custom modules (_modules/ folder):
-   `salt-call --local saltutil.sync_all`
+3. Run `salt-call --local saltutil.sync_all` to sync the custom execution
+   modules (`_modules/`) and states (`_states/`).
 
 Servers
 =======

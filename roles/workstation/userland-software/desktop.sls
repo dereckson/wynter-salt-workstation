@@ -6,8 +6,6 @@
 #   License:        Trivial work, not eligible to copyright
 #   -------------------------------------------------------------
 
-{% from "map.jinja" import dirs, packages, packages_prefixes with context %}
-
 #   -------------------------------------------------------------
 #   Desktop environment
 #   - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -41,19 +39,23 @@ desktop_applications:
 #   - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 {% if salt["node.has"]("desktop") %}
+{% set text_scaling_factor = salt["node.get"]("desktop").get("text-scaling-factor", 1.0) %}
 {% for username in pillar["users"] %}
 
-{% set text_scaling_factor = salt["node.get"]("desktop").get("text-scaling-factor", 1.0) %}
-{% set uid = salt["user.info"](username)["uid"] %}
-
 desktop_text_scaling_factor_{{ username }}:
-  cmd.run:
-    - name: gsettings set org.gnome.desktop.interface text-scaling-factor {{ text_scaling_factor }}
-    - runas: {{ username }}
-    - env:
-        DBUS_SESSION_BUS_ADDRESS: unix:path={{ dirs.run }}/user/{{ uid }}/bus
-        XDG_RUNTIME_DIR: {{ dirs.run }}/user/{{ uid }}
-    - unless: test "$(gsettings get org.gnome.desktop.interface text-scaling-factor)" = "{{ text_scaling_factor }}"
+  gnome.settings:
+    - name: org.gnome.desktop.interface
+    - user: {{ username }}
+    - settings:
+        text-scaling-factor: {{ text_scaling_factor }}
+
+desktop_disable_donation_reminder_{{ username }}:
+  gnome.settings:
+    - name: org.gnome.settings-daemon.plugins.housekeeping
+    - user: {{ username }}
+    - ignore_missing: true
+    - settings:
+        donation-reminder-enabled: false
 
 {% endfor %}
 {% endif %}
