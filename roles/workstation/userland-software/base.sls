@@ -226,3 +226,24 @@ media:
       {% elif grains['os'] == 'FreeBSD' %}
       - cmus
       {% endif %}
+
+#   -------------------------------------------------------------
+#   Kernel upgrade
+#
+#   ZFS blocks daily kernel updates on Fedora Rawhide
+#   -------------------------------------------------------------
+
+{% if grains["os"] == "Fedora" and salt["fedora.is_rawhide"]() %}
+
+kernel_packages_upgrade_dependencies:
+  pkg.installed:
+    - pkgs:
+        - koji
+        - newt
+
+/usr/local/bin/kernel-packages-upgrade:
+  file.managed:
+    - source: salt://roles/workstation/userland-software/files/scripts/kernel-packages-upgrade.sh
+    - mode: 755
+
+{% endif %}
