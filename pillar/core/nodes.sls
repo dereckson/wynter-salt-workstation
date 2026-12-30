@@ -18,7 +18,7 @@ nodes:
     bluetooth: True
     g560: True
     i226: True
-    rollingRelease: False
+    rollingRelease: True
     is_synergy_server: True
     is_multimedia_server: True
     amd_gpu: True
